@@ -1,0 +1,10 @@
+{
+    "name": "tw-scope",
+    "version": "0.1.1",
+    "description": "TiddlyWiki plugin: per-tab scoped views with prefix stripping",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/rimir-cc/tw-scope"
+    },
+    "license": "MIT"
+}

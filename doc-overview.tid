@@ -1,0 +1,76 @@
+title: $:/plugins/rimir/scope/doc/overview
+type: text/vnd.tiddlywiki
+rdt.hub-category: infrastructure
+rdt.hub-category-name: Infrastructure
+rdt.hub-order: 2
+rdt.order: 1
+rdt.plugin-key: scope
+rdt.plugin-name: scope
+rdt.plugin-subtitle: Per-tab scoped views via URL-driven prefix stripping
+rdt.section: Overview
+
+<$transclude $tiddler="$:/plugins/rimir/doc-template/templates/page">
+<$fill $name="body">
+
+!! What it does
+
+Open a "scoped" view of the wiki at any path prefix. The browser tab sees tiddlers under that prefix with the prefix stripped from their titles; the server keeps them canonically. Multiple scoped tabs can run in parallel, each at its own prefix.
+
+!! Architecture
+
+The scope is the URL path. A request to `/scoped/<prefix>/` serves the standard TW bootstrap HTML with two extra tiddlers appended in a `<script class="tiddlywiki-tiddler-store">` block:
+
+* `$:/config/tiddlyweb/host = /scoped/<prefix>/` — routes the syncer through the scoped endpoints
+* `$:/temp/rimir/scope/active-prefix = <prefix>/` — readable marker for wikitext
+
+Six route modules implement the strip/restore symmetry:
+
+|!Path |!Direction |
+|`GET /scoped/<P>/` |Serve bootstrap + inject scope config |
+|`GET /scoped/<P>/status` |Mirror of core `/status` |
+|`GET /scoped/<P>/recipes/default/tiddlers.json` |Filter + strip skinny-list |
+|`GET /scoped/<P>/recipes/default/tiddlers/<short>` |Restore prefix, fetch, strip in response |
+|`PUT /scoped/<P>/recipes/default/tiddlers/<short>` |Restore prefix in URL + `title` + `draft.of` / `draft.title`, write |
+|`DELETE /scoped/<P>/bags/default/tiddlers/<short>` |Restore prefix, delete |
+
+!! What the scoped session sees
+
+* ''System tiddlers'' (`$:/...`) pass through with full titles — all plugins, themes, settings, state work normally.
+* ''Tiddlers under the prefix'' appear with the prefix stripped from their titles.
+* ''Out-of-scope user tiddlers'' are omitted entirely.
+
+!! What gets rewritten
+
+The `title`, `draft.of`, and `draft.title` fields are always translated by `prefix-utils.js`.
+
+When [[flibbles/relink|$:/plugins/flibbles/relink]] is installed (soft dependency), scope additionally calls relink's `relinkoperator` modules to translate every title-bearing surface relink knows about: tags, `list`, `parent`, custom fields configured via the relink UI, filter operands, macro arguments, and wikitext refs in tiddler bodies. The same config that governs in-wiki renames governs scope translation. Without relink, those surfaces pass through unchanged.
+
+The relink pass is a ''per-request transformation'' of the response (outbound) or request payload (inbound). The canonical wiki store is only touched when a scoped tab saves, and only for that one tiddler — exactly like a normal save, except references are unscoped before write and scoped after read. The main tab and other scoped tabs are unaffected.
+
+!! Threshold hints
+
+When relink is active, scope counts references it processed per request and per tiddler. A single tiddler crossing 100 refs, or a single request crossing 1000 refs total, writes a hint to the server console. There is no automatic caching in v0.1 — the hint is a reminder to add a `(title, revision) → translated-skinny-fields` cache if the numbers grow.
+
+!! Namespace integration
+
+If [[rimir/namespace|$:/plugins/rimir/namespace]] is also installed, scope builds a relink ''tiddler-context'' per processed tiddler so namespace's `relink-prettylink` rule receives `options.settings.title` and runs its full smart-resolution: walk-up, context, alias, mount, pseudo, self-prefix all apply.
+
+!! Two prefixing styles
+
+* ''Silent prefix'' on field-type refs (tags, list, parent, custom title-typed fields): every non-system value is unconditionally prefixed. A scoped tab cannot tag with a top-level name that shares text with anything in the scope.
+* ''Smart prefix'' on body wikitext refs (when `rimir/namespace` is installed): the namespace resolver decides. Short refs that still resolve correctly via walk-up after the canonical rename are preserved verbatim. Ambiguous refs are absolute-pinned via the label-target syntax. Without namespace, body refs are matched literally and only exact title hits get rewritten.
+
+!! Quick start
+
+# Open the wiki at `/`, switch to the ''Scope'' sidebar tab.
+# Enter a path prefix (e.g. `work/mgm/customers/foo`) and click ''Open scope''.
+# A new tab opens at `/scoped/work/mgm/customers/foo/` showing only that subtree, with the prefix stripped.
+
+The sidebar tab also works inside a scoped tab — it shows the active prefix and offers a link back to the unscoped view.
+
+!! Reserved scope segments
+
+The scope path cannot contain the literal segments `recipes`, `bags`, or `status` — they are reserved by the URL routing.
+
+</$fill>
+</$transclude>

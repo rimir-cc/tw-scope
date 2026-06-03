@@ -1,0 +1,49 @@
+title: $:/plugins/rimir/scope/settings
+type: text/vnd.tiddlywiki
+
+! scope settings
+
+This plugin is configured entirely by the URL of the browser tab — there are no server-side configuration files. The scope is encoded in the path: `/scoped/<prefix>/` strips `<prefix>/` from titles for tiddlers under that subtree.
+
+!! What the scoped browser session sees
+
+* ''System tiddlers'' (`$:/...`) — always pass through with their original titles. All plugins, themes, and settings remain available in every scope.
+* ''Tiddlers under the prefix'' — appear with the prefix stripped.
+* ''Out-of-scope user tiddlers'' — omitted from the scoped view.
+
+!! Relink integration (soft dependency)
+
+If [[flibbles/relink|$:/plugins/flibbles/relink]] is installed, scope uses its operator API to translate ''every'' title-bearing surface relink already knows about — tags, list, parent, custom fields configured via the relink UI, filter operands, macro arguments, wikitext links in tiddler bodies. The same config that governs in-wiki renames governs scope translation.
+
+If relink is ''not'' installed, only the `title`, `draft.of`, and `draft.title` fields are rewritten. Everything else passes through unchanged.
+
+The relink work happens as a per-request transformation of the response (GET) or request (PUT) payload — the canonical wiki store is only touched when a scoped tab saves, and only for that one tiddler. The main tab and other scoped tabs are not affected.
+
+!! Namespace integration
+
+If [[rimir/namespace|$:/plugins/rimir/namespace]] is also installed, its `relink-prettylink` `relinkwikitextrule` runs inside the `text` operator. scope's bridge builds a relink ''tiddler-context'' per processed tiddler so `options.settings.title` is the source title — the resolver can do walk-up, context, alias and self-prefix resolution, and short refs roundtrip cleanly without re-prefixing if they already resolve correctly.
+
+Practical consequence: ''short refs in body wikitext'' stay short — `[[bar]]` from a scoped tiddler stays `[[bar]]` so long as the canonical resolver still routes it to the same in-scope target via walk-up. The literal field-value silent-prefix rule below only applies to field-type references.
+
+!! Two prefixing styles in play
+
+* ''Silent prefix'' (literal title fields — tags, list, parent, custom title-typed fields): every non-system reference written from a scoped tab is unconditionally prefixed. A scoped tab cannot tag with a top-level name that shares text with an in-scope tiddler.
+* ''Smart prefix'' (body wikitext refs, when `rimir/namespace` is present): the namespace resolver decides whether the short ref needs absolute-pinning. If walk-up from the canonical source still resolves to the in-scope target, the short ref is preserved verbatim. If the short ref would be ambiguous post-rename, namespace pins it to the absolute form.
+
+!! Tab launcher
+
+The launcher tab in the sidebar opens a new browser tab at the chosen scope. It also shows the current scope when you're already inside one, plus a link back to the unscoped view.
+
+!! Restart
+
+This plugin adds new routes; ''restart the server'' to register them. Re-opening tabs is enough afterwards.
+
+!! Threshold hints
+
+If relink is involved, scope counts how many references it processed per request and per tiddler. When a single tiddler exceeds 100 references, or a single request exceeds 1000 across all tiddlers, scope writes a hint to the server console suggesting a skinny-list cache would help. There is no automatic caching yet — the warning is a reminder to add one if the numbers grow.
+
+!! Known limitations
+
+* ''Silent prefix on field-type refs.'' Every non-system value written from a scoped tab into a title-typed field (tags, list, parent, custom fields) is unconditionally prefixed. A scoped tab cannot tag with a top-level name that shares text with anything in the scope. (Body wikitext refs follow the smart rule above when `rimir/namespace` is installed.)
+* The scope path cannot contain the literal segments `recipes`, `bags`, or `status` — they are reserved by the URL routing.
+* Without relink installed, only `title`, `draft.of`, and `draft.title` are rewritten.

@@ -1,0 +1,29 @@
+title: $:/plugins/rimir/scope/readme
+type: text/vnd.tiddlywiki
+
+! scope
+
+Open a "scoped" view of the wiki at a chosen path prefix. The browser sees tiddlers under that prefix with the prefix stripped from their titles; the server stores them at their canonical full-path titles. One server, multiple parallel scoped tabs.
+
+!! Key features
+
+* ''URL-driven scopes'' — the scope is the URL path: `/scoped/x/y/z/`. Bookmarkable, no server config edit, no restart.
+* ''Per-tab independence'' — open as many scopes in parallel as you like; each tab gets its own stripped view.
+* ''Transparent roundtrip'' — saves, edits, renames and deletes in a scoped tab go back to the canonical full-path tiddler. Other (unscoped) tabs see the change on their next sync.
+* ''Sidebar launcher'' — enter a path, click to open the scope in a new tab.
+* ''System tiddlers pass through'' — plugins, themes, settings, state are reachable from every scope as-is.
+* ''Relink-aware'' (soft dependency on [[flibbles/relink|$:/plugins/flibbles/relink]]) — the same config that governs in-wiki renames governs the scope translation: tags, list, parent, custom fields, filter operands, macro args, wikitext links in bodies all roundtrip cleanly.
+* ''Namespace-aware'' (soft dependency on [[rimir/namespace|$:/plugins/rimir/namespace]]) — short body refs like `[[bar]]` stay short when the namespace resolver still routes them to the same in-scope target via walk-up; only ambiguous refs get absolute-pinned.
+
+!! Prerequisites
+
+TiddlyWiki Node.js server mode (5.4.0+).
+
+!! Quick start
+
+# Open the main wiki at `http://localhost:<port>/`.
+# In the sidebar, switch to the ''Scope'' tab.
+# Enter a path prefix (e.g. `work/mgm/customers/foo`) and click ''Open scope''.
+# A new tab opens at `/scoped/<your-path>/` showing only that subtree with the prefix stripped from titles.
+
+Tiddlers you create in the scoped tab are written back to the server with the prefix restored, so they land at the right place on disk.

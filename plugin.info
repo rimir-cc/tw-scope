@@ -1,0 +1,16 @@
+{
+    "title": "$:/plugins/rimir/scope",
+    "description": "Per-tab scoped views: serve a stripped-prefix wiki from the same server",
+    "name": "scope",
+    "author": "rimir",
+    "version": "0.1.1",
+    "core-version": ">=5.4.0",
+    "source": "https://github.com/rimir-cc/tw-scope",
+    "plugin-type": "plugin",
+    "list": "readme documentation settings changelog license",
+    "soft-dependents": [
+        "$:/plugins/rimir/doc-template",
+        "$:/plugins/flibbles/relink",
+        "$:/plugins/rimir/namespace"
+    ]
+}

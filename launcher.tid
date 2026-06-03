@@ -1,0 +1,48 @@
+title: $:/plugins/rimir/scope/launcher
+tags: $:/tags/SideBar
+caption: Scope
+description: Open a scoped view at a chosen path
+list-after: $:/core/ui/SideBar/Open
+
+\procedure scope-input-field()
+<$edit-text tiddler="$:/temp/rimir/scope/launcher-input" tag="input" placeholder="e.g. work/mgm/customers/foo" default=""/>
+<p>
+<$list filter="[{$:/temp/rimir/scope/launcher-input}!is[blank]]" variable="ignore">
+<a class="tc-tiddlylink-external" target="_blank" href={{{ [{$:/temp/rimir/scope/launcher-input}encodeuri[]addprefix[/scoped/]addsuffix[/]] }}}>
+Open scope &#x2197;
+</a>
+</$list>
+</p>
+\end
+
+<div class="rr-scope-launcher">
+
+<$reveal type="match" stateTitle="$:/temp/rimir/scope/active-prefix" text="" default="">
+
+! Open a scoped view
+
+A scoped view shows tiddlers under a path prefix with that prefix stripped from their titles. Saves round-trip back to the full path on the server.
+
+<<scope-input-field>>
+
+</$reveal>
+
+<$reveal type="nomatch" stateTitle="$:/temp/rimir/scope/active-prefix" text="" default="">
+
+! Currently scoped
+
+You are viewing the wiki under prefix:
+
+<code>{{$:/temp/rimir/scope/active-prefix}}</code>
+
+Tiddlers under this prefix appear with the prefix stripped. Saves go back to the full path on the server. Other (unscoped) tabs see the changes on their next sync.
+
+<p><a class="tc-tiddlylink-external" target="_blank" href="/">Open unscoped view &#x2197;</a></p>
+
+! Open a different scope
+
+<<scope-input-field>>
+
+</$reveal>
+
+</div>

@@ -1,0 +1,24 @@
+title: $:/plugins/rimir/scope/styles
+tags: $:/tags/Stylesheet
+
+.rr-scope-launcher input[type="text"] {
+	width: 100%;
+	box-sizing: border-box;
+	margin: 0.5em 0;
+	padding: 0.3em 0.5em;
+	font-family: <<font-family-monospace>>;
+}
+
+.rr-scope-launcher code {
+	display: inline-block;
+	padding: 0.1em 0.4em;
+	background: <<colour code-background>>;
+	border: 1px solid <<colour code-border>>;
+	border-radius: 3px;
+	font-family: <<font-family-monospace>>;
+}
+
+.rr-scope-launcher a.tc-tiddlylink-external {
+	display: inline-block;
+	margin-top: 0.4em;
+}
