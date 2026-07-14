@@ -17,6 +17,13 @@ Each syncer call (`status`, skinny-list, fat-tiddler GET/PUT/DELETE) is handled 
 2. Restart the server.
 3. Open the wiki, switch to the **Scope** tab in the sidebar.
 4. Enter a path prefix (e.g. `work/mgm/customers/foo`) and click *Open scope*. A new tab opens at `/scoped/work/mgm/customers/foo/` with the stripped view.
+5. *Optional:* fill the **open into** field first (e.g. `$:/scoped-tools/dashboard`, or `[[Note A]] [[Note B]]` for several) to land the scope directly on those tiddlers.
+
+## Scope-domain tools
+
+Every system tiddler (`$:/...`) is reachable from every scope, including user-authored ones — they are baked into each scoped tab's bootstrap. So a view or dashboard authored under a `$:/scoped-tools/...` convention appears unchanged in every scope with no extra config (shared: one canonical copy). For a per-scope variant, store it under the scope prefix so it round-trips as a normal in-scope tiddler.
+
+The launcher's **open into** field opens a scope straight at one or several tiddlers via a permaview hash (`/scoped/<prefix>/#:<story-filter>`). The into-text is passed through verbatim and evaluated in the scoped tab's own namespace, so write titles in scoped terms (short in-scope names, full `$:/…` tool titles); wrap multi-word titles in `[[…]]`.
 
 ## Relink integration (soft dependency)
 

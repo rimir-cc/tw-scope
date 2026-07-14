@@ -34,6 +34,12 @@ Practical consequence: ''short refs in body wikitext'' stay short — `[[bar]]` 
 
 The launcher tab in the sidebar opens a new browser tab at the chosen scope. It also shows the current scope when you're already inside one, plus a link back to the unscoped view.
 
+An optional ''open into'' field lets the //Open scope// link open the scope directly at one or several tiddlers. Its value is passed through verbatim as a story filter and folded onto the URL as a permaview hash (`/scoped/<prefix>/#:<story-filter>`); the scoped tab evaluates that filter in its own namespace after boot, so use ''scoped'' titles — short in-scope names (e.g. `bar`) or full system titles (e.g. `$:/scoped-tools/dashboard`). Wrap multi-word titles in `[[…]]` and separate several with spaces: `[[Note A]] [[Note B]]`.
+
+!! Scope-domain tools
+
+Because all system tiddlers are reachable from every scope, the cleanest place for views/dashboards dedicated to a scope domain is a `$:/…` namespace such as `$:/scoped-tools/…`. Author them once as ordinary (non-shadow) tiddlers in the canonical wiki; they are baked into every scoped tab's bootstrap and appear unchanged in each scope. They are ''shared'' (one canonical copy, identical in every scope) — for a per-scope variant, store the tiddler under the scope prefix instead so it round-trips as a normal in-scope tiddler. Combine with the launcher's ''open into'' field to land a scope straight on its tools.
+
 !! Restart
 
 This plugin adds new routes; ''restart the server'' to register them. Re-opening tabs is enough afterwards.

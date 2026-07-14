@@ -60,11 +60,27 @@ If [[rimir/namespace|$:/plugins/rimir/namespace]] is also installed, scope build
 * ''Silent prefix'' on field-type refs (tags, list, parent, custom title-typed fields): every non-system value is unconditionally prefixed. A scoped tab cannot tag with a top-level name that shares text with anything in the scope.
 * ''Smart prefix'' on body wikitext refs (when `rimir/namespace` is installed): the namespace resolver decides. Short refs that still resolve correctly via walk-up after the canonical rename are preserved verbatim. Ambiguous refs are absolute-pinned via the label-target syntax. Without namespace, body refs are matched literally and only exact title hits get rewritten.
 
+!! Scope-domain tools
+
+Every system tiddler (`$:/...`) is reachable from every scope — not just plugin shadows, but user-authored ones too. A tiddler you create under, say, `$:/scoped-tools/dashboard` is baked into every scoped tab's bootstrap (via `$:/core/save/empty`, whose store filter is `[is[system]]` minus a few boot/state exclusions) and shows up unchanged in each scope. So the cleanest home for views/dashboards dedicated to a scope domain is a `$:/scoped-tools/…` namespace: author them once, use them everywhere.
+
+These tools are ''shared'' — one canonical copy, identical in every scope. For a per-scope variant, store the tiddler under the scope prefix so it round-trips as a normal in-scope tiddler instead.
+
+!! Opening into specific tiddlers
+
+The launcher's optional ''open into'' field folds a permaview hash onto the URL so a scope opens straight at the tiddlers you want:
+
+* one tiddler → `/scoped/<prefix>/#:<title>` (e.g. `#:$:/scoped-tools/dashboard`)
+* several → a story filter, e.g. `#:[[Note A]] [[Note B]]`
+
+The into-text is passed through ''verbatim'' as an encoded story filter and evaluated in the scoped tab's own namespace after boot — it is never resolved against the launching wiki — so titles must be written in ''scoped'' terms (short in-scope names, full `$:/…` tool titles). Wrap multi-word titles in `[[…]]`. Note `$:/DefaultTiddlers` is global, so a scope's default story generally won't resolve short in-scope titles; drive the per-scope start page from the launcher's ''open into'' link instead.
+
 !! Quick start
 
 # Open the wiki at `/`, switch to the ''Scope'' sidebar tab.
 # Enter a path prefix (e.g. `work/mgm/customers/foo`) and click ''Open scope''.
 # A new tab opens at `/scoped/work/mgm/customers/foo/` showing only that subtree, with the prefix stripped.
+# //Optional:// fill the ''open into'' field first (e.g. `$:/scoped-tools/dashboard`) to land the scope directly on that tiddler.
 
 The sidebar tab also works inside a scoped tab — it shows the active prefix and offers a link back to the unscoped view.
 

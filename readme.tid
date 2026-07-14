@@ -10,8 +10,8 @@ Open a "scoped" view of the wiki at a chosen path prefix. The browser sees tiddl
 * ''URL-driven scopes'' — the scope is the URL path: `/scoped/x/y/z/`. Bookmarkable, no server config edit, no restart.
 * ''Per-tab independence'' — open as many scopes in parallel as you like; each tab gets its own stripped view.
 * ''Transparent roundtrip'' — saves, edits, renames and deletes in a scoped tab go back to the canonical full-path tiddler. Other (unscoped) tabs see the change on their next sync.
-* ''Sidebar launcher'' — enter a path, click to open the scope in a new tab.
-* ''System tiddlers pass through'' — plugins, themes, settings, state are reachable from every scope as-is.
+* ''Sidebar launcher'' — enter a path, click to open the scope in a new tab. An optional ''open into'' field opens the scope straight at one or several tiddlers (via a permaview link).
+* ''System tiddlers pass through'' — plugins, themes, settings, state are reachable from every scope as-is. This also means user-authored `$:/…` tiddlers (e.g. a `$:/scoped-tools/…` convention) are delivered to every scoped view via the bootstrap, so shared scope-domain tools and views need no extra config.
 * ''Relink-aware'' (soft dependency on [[flibbles/relink|$:/plugins/flibbles/relink]]) — the same config that governs in-wiki renames governs the scope translation: tags, list, parent, custom fields, filter operands, macro args, wikitext links in bodies all roundtrip cleanly.
 * ''Namespace-aware'' (soft dependency on [[rimir/namespace|$:/plugins/rimir/namespace]]) — short body refs like `[[bar]]` stay short when the namespace resolver still routes them to the same in-scope target via walk-up; only ambiguous refs get absolute-pinned.
 

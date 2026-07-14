@@ -6,11 +6,14 @@ list-after: $:/core/ui/SideBar/Open
 
 \procedure scope-input-field()
 <$edit-text tiddler="$:/temp/rimir/scope/launcher-input" tag="input" placeholder="e.g. work/mgm/customers/foo" default=""/>
+<$edit-text tiddler="$:/temp/rimir/scope/launcher-into" tag="input" placeholder="open into (optional) — e.g. $:/scoped-tools/dashboard or [[Note A]] [[Note B]]" default=""/>
 <p>
 <$list filter="[{$:/temp/rimir/scope/launcher-input}!is[blank]]" variable="ignore">
-<a class="tc-tiddlylink-external" target="_blank" href={{{ [{$:/temp/rimir/scope/launcher-input}encodeuri[]addprefix[/scoped/]addsuffix[/]] }}}>
+<$let permaHash={{{ [{$:/temp/rimir/scope/launcher-into}trim[]!is[blank]encodeuricomponent[]addprefix[#:]] }}}>
+<a class="tc-tiddlylink-external" target="_blank" href={{{ [{$:/temp/rimir/scope/launcher-input}trim[]encodeuri[]addprefix[/scoped/]addsuffix[/]addsuffix<permaHash>] }}}>
 Open scope &#x2197;
 </a>
+</$let>
 </$list>
 </p>
 \end
